@@ -7,6 +7,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var port string
+
 var serveCmd = &cobra.Command{
 	Use: "serve",
 	Short: "Command for running the goth server",
@@ -19,10 +21,10 @@ var serveCmd = &cobra.Command{
 			fmt.Fprintf(w, "Initiating the goth server")
 		})
 		
-		port := ":8080"
+		addr := ":" + port
 		fmt.Printf("Server started on port: %s\n", port)
 
-		if err := http.ListenAndServe(port, nil); err != nil {
+		if err := http.ListenAndServe(addr, nil); err != nil {
 			return err
 		}
 
@@ -32,5 +34,6 @@ var serveCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(serveCmd)
+	serveCmd.Flags().StringVarP(&port, "port", "p", "8080", "Port on which the goth listens")
 }
 
