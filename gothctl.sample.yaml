@@ -1,0 +1,4 @@
+server:
+  port: "8000"
+database:
+  uri: "mongodb://localhost:27017"

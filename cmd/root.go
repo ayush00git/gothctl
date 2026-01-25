@@ -3,8 +3,11 @@ package cmd
 import (
 	"os"
 	"fmt"
+	"strings"
+	
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"github.com/joho/godotenv"
 )
 
 
@@ -36,11 +39,20 @@ func init() {
 }
 
 func initConfig() {
+
+	if err := godotenv.Load(); err != nil {
+		fmt.Println("No .env file found");
+	}
+
 	viper.AddConfigPath(".")			// look for the config file in the project's root 
 	viper.AddConfigPath("$HOME")	// look for the config file in the home directory
 	
 	viper.SetConfigName("gothctl")
 	viper.SetConfigType("yaml")
+
+	viper.SetEnvPrefix("GOTH")
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	viper.AutomaticEnv()
 
 	if err := viper.ReadInConfig(); err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); ok {
@@ -52,4 +64,3 @@ func initConfig() {
 		fmt.Println("Config file used: ", viper.ConfigFileUsed())
 	}
 }
-
