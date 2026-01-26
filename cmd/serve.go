@@ -22,7 +22,7 @@ var serveCmd = &cobra.Command{
 			fmt.Fprintf(w, "goth server's health status: OK")
 		})
 
-		// variablr port will now come from the config file
+		// variable port will now come from the config file
 		port := viper.GetString("server.port")
 
 		addr := ":" + port
@@ -43,4 +43,3 @@ func init() {
 	// Bind it to viper
 	viper.BindPFlag("server.port", serveCmd.Flags().Lookup("port"))
 }
-
