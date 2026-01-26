@@ -14,6 +14,7 @@ import (
 	"github.com/manifoldco/promptui"
 	"github.com/spf13/cobra"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type User struct {
@@ -41,7 +42,7 @@ var createCmd = &cobra.Command{
 			Label: "Username: ",
 			Validate: func(input string) (error) {
 				if len(input) < 5 {
-					return fmt.Errorf("Too small userName (aleast 5 characters required)")
+					return fmt.Errorf("aleast 5 characters required")
 				}
 				return nil
 			},
@@ -49,7 +50,7 @@ var createCmd = &cobra.Command{
 
 		result, err := userNamePrompt.Run()
 		if err != nil {
-			fmt.Println("Error running the username prompt: ", err)
+			fmt.Printf("Error running the username prompt: %s", err)
 			os.Exit(1)
 		}
 		userName = result
@@ -67,7 +68,7 @@ var createCmd = &cobra.Command{
 
 		result, err = emailPrompt.Run()
 		if err != nil {
-			fmt.Printf("Error running the email prompt: ", err)
+			fmt.Printf("Error running the email prompt: %s", err)
 			os.Exit(1)
 		}
 		email = result
@@ -80,13 +81,14 @@ var createCmd = &cobra.Command{
 
 		_, result, err = rolePrompt.Run()
 		if err != nil {
-			fmt.Printf("Error running the role prompt: ", err)
+			fmt.Printf("Error running the role prompt: %s", err)
 		}
 		role = result
 
 		// prompt for password
 		passwordPrompt := promptui.Prompt{
 			Label: "Password",
+			Mask: ' ',
 			Validate: func(input string) (error) {
 				if len(input) < 7 {
 					return fmt.Errorf("Atleast 7 characters password is valid")
@@ -97,11 +99,19 @@ var createCmd = &cobra.Command{
 
 		result, err = passwordPrompt.Run()
 		if err != nil {
-			fmt.Printf("Error running the password prompt: ", err)
+			fmt.Printf("Error running the password prompt: %s", err)
 			os.Exit(1)
 		}
-		password = result
 
+		// hashing the password
+		hashPass, err := bcrypt.GenerateFromPassword([]byte(result), 10)
+		if err!= nil {
+			fmt.Printf("Error generating hash: %s", err)
+			os.Exit(1)
+		}
+		password = string(hashPass)
+
+		// access the users collection
 		collection, ctx, cancel := db.GetCollection("users")
 		defer cancel()
 		
@@ -115,8 +125,13 @@ var createCmd = &cobra.Command{
 			Password: password,
 			CreatedAt: time.Now(),
 		}
+
 		_, err = collection.InsertOne(ctx, newUser)
 		if err != nil {
+			if mongo.IsDuplicateKeyError(err) {
+				fmt.Println("Error: Duplicate keys (username or email)\nSkipping creation...")
+				os.Exit(1)
+			}
 			log.Fatal(err)
 		}
 
