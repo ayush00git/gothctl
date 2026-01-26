@@ -34,14 +34,17 @@ func init() {
 
 func initConfig() {
 
+	home, err := os.UserHomeDir()
+	cobra.CheckErr(err)
+	
 	if err := godotenv.Load(); err != nil {
 		fmt.Println("No .env file found");
 	}
 
+	viper.AddConfigPath(home)			// look for the config file in the home directory
 	viper.AddConfigPath(".")			// look for the config file in the project's root 
-	viper.AddConfigPath("$HOME")	// look for the config file in the home directory
 	
-	viper.SetConfigName("gothctl")
+	viper.SetConfigName(".gothctl")
 	viper.SetConfigType("yaml")
 
 	viper.SetEnvPrefix("GOTH")
