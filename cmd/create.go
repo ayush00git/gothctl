@@ -39,7 +39,7 @@ var createCmd = &cobra.Command{
 		
 		// prompt for userName
 		userNamePrompt := promptui.Prompt{
-			Label: "Username: ",
+			Label: "Username",
 			Validate: func(input string) (error) {
 				if len(input) < 5 {
 					return fmt.Errorf("aleast 5 characters required")
