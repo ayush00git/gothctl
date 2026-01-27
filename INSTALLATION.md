@@ -60,8 +60,8 @@ To create a new user interactively:
 gothctl user create
 ```
 
-You will be prompted to enter:
-- **Username** (min 5 chars)
-- **Email**
-- **Role** (user, admin, super-admin)
-- **Password** (min 7 chars)
+#### List users:
+(only for admins and super-admins)
+```bash
+gothctl user list
+```
