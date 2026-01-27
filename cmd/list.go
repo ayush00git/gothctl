@@ -38,6 +38,7 @@ var listCmd = &cobra.Command{
 		// prompt for admin password
 		adminPassPrompt := promptui.Prompt{
 			Label: "Admin Password",
+			Mask: ' ',
 		}
 		result, err = adminPassPrompt.Run()
 		if err != nil {
